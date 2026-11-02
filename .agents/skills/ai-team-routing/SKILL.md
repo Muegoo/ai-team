@@ -5,7 +5,7 @@ description: Route an incoming development task to the smallest suitable set of 
 
 # AI team routing
 
-Use this as a controller decision aid for each incoming development task. It does not schedule or launch agents. The controller owns reasoning, planning, architecture, delegation, user communication, and final review. Only Codex Astra or Sol may act as controller. Only Codex Terra or Luna execute code, tests, mechanical refactors, or focused repository inspection. Executors stop and report when a business, architecture, or other judgment decision is needed. Gemini is limited to web search and recording controller-approved work-log facts; it does not implement or review.
+Use this as a controller decision aid for each incoming development task. It does not schedule or launch agents. The controller owns reasoning, planning, architecture, delegation, user communication, and final review. Only Codex Astra or Sol may act as controller. Only Codex Terra or Luna execute code, tests, mechanical refactors, or focused repository inspection. Executors stop and report when a business, architecture, or other judgment decision is needed. Invoke Gemini only through `agy -p "<brief>" --mode plan --model gemini-3.8-flash-high`; if unavailable, select another available Gemini model from `agy models`; never invoke the `gemini` CLI directly. Gemini is limited to web search and recording controller-approved work-log facts; it does not implement or review.
 
 Preserve the user's existing authorization and data boundary. Do not send company data to a personal account or external service without explicit authorization. Do not infer account routing, quota pooling, or billing cost from model names, executable presence, or API prices.
 
@@ -27,7 +27,7 @@ Record a compact routing receipt with: task capability and risk; chosen tool and
 | Repository exploration | Existing indexed CodeGraph or Graft, based on actual availability and index freshness | Targeted `rg` and file reads. |
 | Semantic refactor | Serena when available | Identify exact callers/references, then make a bounded native edit. |
 | Large logs or payloads | Filter at the source with the relevant parser/search | RTK may compact shell output; do not add another compression layer to the same data. |
-| Web research | Gemini, under the model policy | If unavailable, report that current web verification was not performed; do not fabricate sources. |
+| Web research | Gemini, under the model policy | If agy or a Gemini model is unavailable or unauthenticated, report that current web verification was not performed; do not silently use another provider or fabricate sources. |
 | UI/browser work | One installed browser workflow suited to the task and provider | Use the available workflow's required guide; avoid running overlapping browser stacks. |
 | Artifact creation | Matching installed artifact skill | Use the corresponding native format workflow if the skill is unavailable. |
 | External service | Purpose-built available connector | Verify authorization and connection before accessing data. |

@@ -2,7 +2,7 @@
 
 วันที่ค้นคว้า: 18 ตุลาคม 2026 · เป้าหมาย: ใช้ subscription ที่มีอยู่ก่อน
 
-เอกสารนี้เก็บผลค้นคว้าและข้อเสนอเดิมไว้เป็นบริบท ปัจจุบันงานพัฒนาใน repository นี้ใช้ [AGENTS.md](AGENTS.md) และ [ทักษะ ai-team-routing](.agents/skills/ai-team-routing/SKILL.md) เป็นกติกาที่ใช้งานจริง: controller ต้องเป็น Codex Astra หรือ Sol; executor ทำงานได้เฉพาะ Codex Terra หรือ Luna; Gemini ใช้ค้นเว็บและบันทึก work log ที่ controller อนุมัติเท่านั้น ดู [task และ pilot protocol](task-templates.md) สำหรับสัญญางานและวิธีวัดผล
+เอกสารนี้เก็บผลค้นคว้าและข้อเสนอเดิมไว้เป็นบริบท ปัจจุบันงานพัฒนาใน repository นี้ใช้ [AGENTS.md](AGENTS.md) และ [ทักษะ ai-team-routing](.agents/skills/ai-team-routing/SKILL.md) เป็นกติกาที่ใช้งานจริง: controller ต้องเป็น Codex Astra หรือ Sol; executor ทำงานได้เฉพาะ Codex Terra หรือ Luna; Gemini ใช้ผ่าน `agy` โดยเลือก Gemini model จาก `agy models` และไม่เรียก `gemini` CLI โดยตรง สำหรับค้นเว็บและบันทึก work log ที่ controller อนุมัติเท่านั้น ดู [task และ pilot protocol](task-templates.md) สำหรับสัญญางานและวิธีวัดผล
 
 ข้อเสนอในเอกสารนี้เป็นงานวิจัย ไม่ใช่กติกาปัจจุบันที่ใช้แทน routing skill และไม่ได้ติดตั้ง skill เปลี่ยนบัญชี หรือเปิด worker จริง
 

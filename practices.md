@@ -1,6 +1,6 @@
 # Local engineering practices
 
-These standard-library CLIs validate declared inputs and render bounded proposals. They do not install or discover skills, dispatch workers, accept tickets, run verification commands from a contract, fetch lesson evidence, or establish benchmark outcomes. Codex Astra/Sol owns decisions, review, and lesson approval; Luna/Terra executes approved briefs; Gemini may search and record only controller-approved facts. A role label or reviewer name is supplied metadata, not runtime identity or authorization proof.
+These standard-library CLIs validate declared inputs and render bounded proposals. They do not install or discover skills, dispatch workers, accept tickets, run verification commands from a contract, fetch lesson evidence, or establish benchmark outcomes. Codex Astra/Sol owns decisions, review, and lesson approval; Luna/Terra executes approved briefs; Gemini via `agy` may search and record only controller-approved facts; select a Gemini model from `agy models` and never invoke the `gemini` CLI directly. A role label or reviewer name is supplied metadata, not runtime identity or authorization proof.
 
 ## Quickstart
 
