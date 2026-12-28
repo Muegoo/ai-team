@@ -190,7 +190,7 @@ def plan(data: Any, workers: int = 1, completed: list[str] | None = None,
         brief = {"goal": task["goal"], "writable_paths": task["writable_paths"],
                  "worktree_id": task["worktree_id"], "acceptance": task["acceptance"],
                  "constraints": task["constraints"], "review": task["review"],
-                 "invariant": "Sol/Astra decides behavior and architecture; Luna/Terra executes. Stop and escalate ambiguity or out-of-scope changes. The executor owns tests unless the lead explicitly requests independent review."}
+                 "invariant": "The controller decides behavior and architecture; the executor carries out this brief. Stop and escalate ambiguity or out-of-scope changes. The executor owns tests unless the lead explicitly requests independent review."}
         brief_text = json.dumps(brief, ensure_ascii=False, separators=(",", ":"))
         if len(brief_text) > max_brief_chars:
             raise InputError(f"brief for task {task['task_id']} exceeds max-brief-chars ({len(brief_text)} > {max_brief_chars})")

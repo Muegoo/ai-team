@@ -5,7 +5,19 @@ description: Route an incoming development task to the smallest suitable set of 
 
 # AI team routing
 
-Use this as a controller decision aid for each incoming development task. It does not schedule or launch agents. The controller owns reasoning, planning, architecture, delegation, user communication, and final review. Only Codex Astra or Sol may act as controller. Only Codex Terra or Luna execute code, tests, mechanical refactors, or focused repository inspection. Executors stop and report when a business, architecture, or other judgment decision is needed. Invoke Gemini only through `agy -p "<brief>" --mode plan --model "Gemini Neon (High)"` for web search, or `--mode accept-edits` when it must write a work-log entry (`plan` mode never writes the file); if unavailable, select another available Gemini model from `agy models`; never invoke the `gemini` CLI directly. Gemini is limited to web search and recording controller-approved work-log facts; it does not implement or review.
+Use this as a controller decision aid for each incoming development task. It does not schedule or launch agents.
+
+## Roles
+
+Roles belong to positions, not brands. The same rules apply in Claude, Codex, and Gemini sessions:
+
+- **Controller:** the agent in the session the user opened. It owns reasoning, planning, architecture, delegation, user communication, and final review.
+- **Executor:** writes code and tests, does mechanical refactors, or inspects a focused part of the repository. The controller may execute the work itself. It delegates only when that has a clear benefit and the session's own rules allow it. A delegated executor stops and reports when a business, architecture, or other judgment decision is needed.
+- **Model choice:** match the task's difficulty and risk. Use a strong reasoning model for decisions and review, and a faster model for bounded, well-specified work. Suggested pairs, not restrictions: Codex Sol or Astra with Luna or Terra; Claude Opus with Sonnet; for Gemini, the strongest available model with a faster one.
+- **Calling Gemini from another tool:** through T3 Code, use `delegate_task`. From a shell, use `agy -p "<brief>" --mode plan --model "Gemini Neon (High)"` for search and read-only work, or `--mode accept-edits` when it must write files (`plan` mode never writes). If that model is unavailable, select another Gemini model from `agy models`. Never invoke the `gemini` CLI directly.
+- A direct user instruction about who does the work overrides these defaults.
+
+## Routing
 
 Preserve the user's existing authorization and data boundary. Do not send company data to a personal account or external service without explicit authorization. Do not infer account routing, quota pooling, or billing cost from model names, executable presence, or API prices.
 
@@ -14,7 +26,7 @@ For the task, assess capability, risk, and authorized data first. Verify candida
 Use T3 Code as this repository's orchestrator. Its tools exist only inside a T3 Code session: verify they are available in this session and never assume them; if they are absent, say so instead of claiming a T3 delegation. Do not route tasks through Superset workflows, CLI, plugins, or skills. For browser or desktop work, choose tools available in the session that fit the task and authorization; when unavailable, use a suitable generic native fallback without introducing Superset.
 
 - Call `orchestrator_capabilities` once per thread before the first delegation; it shows the available providers and models.
-- For a child on the same provider, on a model its native subagent tool offers and with no special settings, use that native tool. For another provider or model, specific settings (`target.options`), or a separate checkout (`isolation:"worktree"`), use `delegate_task`. The role limits above still apply.
+- For a child on the same provider, on a model its native subagent tool offers and with no special settings, use that native tool. For another provider or model, specific settings (`target.options`), or a separate checkout (`isolation:"worktree"`), use `delegate_task`. The roles above still apply.
 - Follow a running delegate's `next`; do not poll. Its result returns to the parent thread. Use `task_status` for status and `task_cancel` to stop a delegate no longer needed.
 - Continue a delegate's thread with `t3_thread_send`; read a thread with `t3_thread_read`. Create new top-level threads (`t3_thread_launch`/`create_threads`) only when the user asks for one.
 - Use `t3_thread_handoff` to continue a thread on another linked machine, and `watch_pull_request` to wait for PR checks or reviews.
@@ -25,7 +37,7 @@ For bounded task planning or usage evidence from explicitly supplied logs, use `
 
 For repository-local skill inventory, traceable contract-to-ticket briefs, complete comparative pilot data, reviewed project lessons, and fixed checks, see [`practices.md`](../../../practices.md). These tools remain advisory: controllers own decisions and acceptance, and metadata labels do not prove runtime identity or authorization.
 
-Default to Sol/Astra as controller with one Luna/Terra executor. Increase the cap only for ready, independent tasks with disjoint writable ownership and controller-supplied exact worktree IDs. The same executor owns implementation and tests; the lead reviews results, with independent review where project policy requires it. Give executors compact, approved briefs instead of the full conversation. This guidance does not enforce runtime model identity or launch workers automatically.
+When delegating, default to one executor. Increase the cap only for ready, independent tasks with disjoint writable ownership and controller-supplied exact worktree IDs. The same executor owns implementation and tests; the lead reviews results, with independent review where project policy requires it. Give executors compact, approved briefs instead of the full conversation. This guidance does not enforce runtime model identity or launch workers automatically.
 
 Record a compact routing receipt with: task capability and risk; chosen tool and relevant skill; availability evidence; reason and expected benefit; fallback. Reassess only when a blocker, scope change, or failure provides new evidence. Do not repeatedly re-plan without new evidence.
 
@@ -35,7 +47,7 @@ Record a compact routing receipt with: task capability and risk; chosen tool and
 | Repository exploration | Existing indexed CodeGraph or Graft, based on actual availability and index freshness | Targeted `rg` and file reads. |
 | Semantic refactor | Serena when available | Identify exact callers/references, then make a bounded native edit. |
 | Large logs or payloads | Filter at the source with the relevant parser/search | RTK may compact shell output; do not add another compression layer to the same data. |
-| Web research | Gemini, under the model policy | If agy or a Gemini model is unavailable or unauthenticated, report that current web verification was not performed; do not silently use another provider or fabricate sources. |
+| Web research | The session's own web search or fetch tool | Use another authorized provider, such as Gemini, and name it in the result; do not switch providers silently. If none is available, report that current web verification was not performed; do not fabricate sources. |
 | UI/browser work | One installed browser workflow suited to the task and provider | Use the available workflow's required guide; avoid running overlapping browser stacks. |
 | Artifact creation | Matching installed artifact skill | Use the corresponding native format workflow if the skill is unavailable. |
 | External service | Purpose-built available connector | Verify authorization and connection before accessing data. |

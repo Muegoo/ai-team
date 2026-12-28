@@ -39,7 +39,7 @@ Acceptance: ระบุ entry points, invariants, path:line, test ที่ม�
 Additional findings / counterexamples: หลักฐานนอกตัวอย่างและขอบเขตที่พบ (ถ้ามี)
 Coverage: inspected / uninspected พร้อมข้อจำกัด
 Output: สรุปประมาณ 300–700 token; รายละเอียดเก็บใน artifact
-Model preference: Luna; ขอ Leader ยกระดับเมื่อพบตรรกะที่ยังสรุปไม่ได้
+Model preference: โมเดลเร็วของผู้ให้บริการที่ใช้ เช่น Luna หรือ Sonnet; ขอ Leader ยกระดับเมื่อพบตรรกะที่ยังสรุปไม่ได้
 Soft checkpoint: เมื่อเกินเวลาที่ตกลงหรือพบข้อมูลไม่พอ ให้คืนสิ่งที่รู้พร้อม blocker
 ```
 

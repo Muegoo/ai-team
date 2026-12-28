@@ -10,9 +10,9 @@ Run `python3 scripts/workflow.py plan PATH [--workers N] [--completed ID ...] [-
 
 Validation, including duplicate JSON keys, dependencies, cycles, state IDs, and brief limits, completes before JSON is written. A failure writes a diagnostic to stderr, exits 2, and leaves stdout empty. A task is ready only after every dependency is controller-declared completed. Completed means the controller accepted it; passing tests alone does not establish completion. Selection follows input order and excludes worktree and ancestor/descendant path conflicts, compared case-insensitively. The controller must provide the exact worktree identity: different alias labels do not prove separate worktrees. Unselected tasks appear as deferred (capacity/conflict) or blocked (unmet dependencies); full task specs are not copied into the result.
 
-The brief includes the goal, owned paths, worktree, acceptance, all constraints, review mode, and the decision/escalation invariant. Sol/Astra decides behavior and architecture; Luna/Terra executes. Ambiguous or out-of-scope work stops for escalation. The executor owns tests unless the lead explicitly requests independent review. Independent review is still required wherever project policy requires it.
+The brief includes the goal, owned paths, worktree, acceptance, all constraints, review mode, and the decision/escalation invariant. The controller decides behavior and architecture; the executor carries out the brief. Ambiguous or out-of-scope work stops for escalation. The executor owns tests unless the lead explicitly requests independent review. Independent review is still required wherever project policy requires it.
 
-Default operation is Sol plus one Luna executor. Scale only when tasks are independent and have nonconflicting writable ownership. Each executor owns its tests. The plan is a bounded proposal, not a scheduler; the lead delegates through T3 Code and reviews every result; a delegate finishing is not acceptance.
+Default operation is one controller plus one executor, from any authorized provider. Scale only when tasks are independent and have nonconflicting writable ownership. Each executor owns its tests. The plan is a bounded proposal, not a scheduler; the lead delegates through T3 Code and reviews every result; a delegate finishing is not acceptance.
 
 ## Wait (legacy, Orca only)
 

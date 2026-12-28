@@ -2,7 +2,7 @@
 
 วันที่ค้นคว้า: 18 ตุลาคม 2026 · เป้าหมาย: ใช้ subscription ที่มีอยู่ก่อน
 
-เอกสารนี้เก็บผลค้นคว้าและข้อเสนอเดิมไว้เป็นบริบท ปัจจุบันงานพัฒนาใน repository นี้ใช้ [AGENTS.md](AGENTS.md) และ [ทักษะ ai-team-routing](.agents/skills/ai-team-routing/SKILL.md) เป็นกติกาที่ใช้งานจริง: controller ต้องเป็น Codex Astra หรือ Sol; executor ทำงานได้เฉพาะ Codex Terra หรือ Luna; Gemini ใช้ผ่าน `agy` โดยเลือก Gemini model จาก `agy models` และไม่เรียก `gemini` CLI โดยตรง สำหรับค้นเว็บและบันทึก work log ที่ controller อนุมัติเท่านั้น ดู [task และ pilot protocol](task-templates.md) สำหรับสัญญางานและวิธีวัดผล
+เอกสารนี้เก็บผลค้นคว้าและข้อเสนอเดิมไว้เป็นบริบท ปัจจุบันงานพัฒนาใน repository นี้ใช้ [AGENTS.md](AGENTS.md) และ [ทักษะ ai-team-routing](.agents/skills/ai-team-routing/SKILL.md) เป็นกติกาที่ใช้งานจริง: กฎใช้เหมือนกันทั้ง Claude, Codex และ Gemini โดย controller คือ agent ในเซสชันที่ผู้ใช้เปิด และลงมือทำเองหรือมอบหมาย executor ได้ ([ADR 0003](docs/adr/0003-provider-neutral-roles.md)); ถ้าเรียก Gemini จาก shell ให้ใช้ `agy` และไม่เรียก `gemini` CLI โดยตรง ดู [task และ pilot protocol](task-templates.md) สำหรับสัญญางานและวิธีวัดผล
 
 ตัว orchestrator หลักปัจจุบันคือ T3 Code แทน Orca ตาม [ADR 0002](docs/adr/0002-t3-code-orchestrator.md); ส่วนที่กล่าวถึง Orca ในเนื้อหาวิจัยด้านล่างเป็นบันทึกเดิม
 

@@ -15,7 +15,7 @@ try:
 except ImportError:
     from practice_common import InputError, emit, read_json, relative_path, resolve_local, safe_error
 
-REVIEWERS = {"Codex Astra", "Codex Sol"}
+REVIEWER_RE = re.compile(r"(?:Claude|Codex|Gemini) [A-Za-z0-9][A-Za-z0-9 .-]*")
 STATUSES = {"proposed", "approved", "retired"}
 ID_RE = re.compile(r"^[a-z0-9][a-z0-9._-]*$")
 
@@ -72,10 +72,10 @@ def validate_store(data: Any, store_path: Path, root_override: Path | None = Non
             raise InputError(f"{label}.status is invalid")
         reviewer = lesson.get("reviewed_by")
         reviewed_at = lesson.get("reviewed_at")
-        if reviewer is not None and (not isinstance(reviewer, str) or reviewer not in REVIEWERS):
-            raise InputError(f"{label}.reviewed_by must be Codex Astra, Codex Sol, or null")
+        if reviewer is not None and (not isinstance(reviewer, str) or not REVIEWER_RE.fullmatch(reviewer)):
+            raise InputError(f"{label}.reviewed_by must be '<Claude|Codex|Gemini> <model>' or null")
         _iso_date(reviewed_at, f"{label}.reviewed_at", required=status == "approved")
-        if status == "approved" and reviewer not in REVIEWERS:
+        if status == "approved" and reviewer is None:
             raise InputError(f"{label}.approved lesson requires a controller reviewer")
         normalized.append(lesson)
     return {"schema_version": 1, "lessons": normalized, "root": str(root),

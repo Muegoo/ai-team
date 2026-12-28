@@ -44,6 +44,14 @@ class LessonsTests(unittest.TestCase):
         selected = select_lessons(self.valid(data), "alpha", "import validation", limit=5)
         self.assertEqual([item["lesson_id"] for item in selected], ["b", "a"])
 
+    def test_reviewer_may_be_any_supported_provider(self):
+        for reviewer in ("Codex Sol", "Claude Opus 5.6", "Gemini Pro"):
+            with self.subTest(reviewer=reviewer):
+                self.assertEqual(len(self.valid(store(lesson(reviewer=reviewer)))["lessons"]), 1)
+        for reviewer in ("Codex", "Claude ", "Someone Else", ""):
+            with self.subTest(reviewer=reviewer), self.assertRaises(InputError):
+                self.valid(store(lesson(reviewer=reviewer)))
+
     def test_review_requirements_and_strict_types(self):
         for bad in (lesson(reviewer=None), lesson(reviewed_at=None), lesson(reviewed_at="20261024"), lesson(reviewer=[])):
             with self.subTest(bad=bad), self.assertRaises(InputError):
