@@ -1,6 +1,6 @@
 # แม่แบบ task และผลส่งกลับ
 
-ตัวอย่างต่อไปนี้เป็นรูปแบบเอกสารที่เสนอ ไม่ใช่ schema หรือ config ของ Orca ไม่ใส่ credentials ในไฟล์นี้
+ตัวอย่างต่อไปนี้เป็นรูปแบบเอกสารที่เสนอ ไม่ใช่ schema หรือ config ของ T3 Code ไม่ใส่ credentials ในไฟล์นี้
 
 สำหรับการตีความตัวอย่าง/การตรวจ defect class ให้ใช้ [นโยบาย Example-based defect coverage ใน ai-team-routing](.agents/skills/ai-team-routing/SKILL.md#example-based-defect-coverage)
 
@@ -74,7 +74,6 @@ Output: fact sheet สั้น พร้อมข้อขัดแย้ง/�
 
 ```yaml
 task_id: "ใช้ ID จริงจาก runtime เมื่อมี"
-dispatch_id: "ใช้ ID จริงจาก runtime เมื่อมี"
 outcome: succeeded # หรือ failed; เป็นตัวอย่างข้อความ ไม่ใช่ lifecycle event
 summary: "ผลที่ทำได้ 2–3 ประโยค"
 artifacts:
@@ -88,7 +87,7 @@ risks: []
 next_action: "ผู้รับช่วงหรือการตัดสินใจที่ต้องการ"
 ```
 
-การส่งไฟล์ YAML นี้ไม่แทน `worker_done` ของ Orca worker ต้องส่ง lifecycle event จริงตาม injected preamble และคู่มือ runtime
+ผลจาก delegate ของ T3 Code กลับมาที่ parent thread; การที่ delegate ทำเสร็จหรือส่ง YAML นี้ยังไม่ใช่การรับงาน controller ต้องตรวจผลก่อน
 
 ## Checkpoint สำหรับข้าม session/บัญชีที่อนุญาต
 
@@ -119,13 +118,13 @@ Exact next action and owner:
 
 ### Lifecycle smoke test
 
-ก่อน dispatch ให้ตรวจ `orca status --json` และอ่าน orchestration guide ที่ตรงกับ runtime version ที่ติดตั้ง จากนั้นทำ task อ่านอย่างเดียวหนึ่งงานที่ได้รับอนุญาต ตรวจ launch receipt ว่า `launch.requested` และ `launch.effective` ตรงกับ controller/executor และ model/effort ที่ตั้งใจ เมื่อทำงานเสร็จ worker ส่ง `worker_done` ด้วย outcome `succeeded` ตาม preamble; controller รับและตรวจผล, acknowledge และ release worker ตาม runtime แล้วตรวจว่าไม่มี worker ที่ยัง reclaim ได้ จึงนับว่า smoke test สำเร็จ
+ยืนยันว่า session เป็น T3 Code และมีเครื่องมือ orchestration จริง แล้วเรียก `orchestrator_capabilities` ครั้งเดียวต่อ thread ก่อน delegate ครั้งแรก จากนั้นส่ง task อ่านอย่างเดียวหนึ่งงานที่ได้รับอนุญาตด้วย `delegate_task` โดยระบุ executor provider/model ที่ตั้งใจ (ค่าตั้งอยู่ใน `target.options`) ติดตาม `next` ของ delegate โดยไม่ poll เมื่อผลกลับมาที่ parent thread ให้ controller ตรวจกับ acceptance จึงนับว่า smoke test สำเร็จ; delegate ที่ไม่ต้องใช้แล้วหยุดด้วย `task_cancel`
 
-ถ้าเจอ usage/quota limit, sandbox denial หรือส่ง lifecycle event ไม่สำเร็จ ให้บันทึกเป็น blocked/failed ตามข้อเท็จจริง ห้ามนับว่าสำเร็จ ห้าม auto-retry หรือเปลี่ยนบัญชีเอง
+ถ้าเจอ usage/quota limit, sandbox denial หรือ delegate ไม่ส่งผลกลับ ให้บันทึกเป็น blocked/failed ตามข้อเท็จจริง ห้ามนับว่าสำเร็จ ห้าม auto-retry หรือเปลี่ยนบัญชีเอง
 
 ### CLI และ schema
 
-สำหรับ skill inventory, contract-to-ticket briefs, comparative validation และ reviewed lessons ดู [Local engineering practices](practices.md) ส่วนการเลือกงานที่ทำพร้อมกันอย่างจำกัด ใช้ [Workflow CLI](workflow.md) ซึ่งสร้างแผนจาก `worktree_id`, writable paths, dependencies และ acceptance ที่ controller ระบุเอง; ไม่ได้ dispatch worker อัตโนมัติ ใช้ `wait` อ่าน Orca receipts โดยไม่ ACK และใช้ `usage` เฉพาะ log ที่ระบุชัดเจน ดู schema และข้อจำกัดการตีความใน `workflow.md`
+สำหรับ skill inventory, contract-to-ticket briefs, comparative validation และ reviewed lessons ดู [Local engineering practices](practices.md) ส่วนการเลือกงานที่ทำพร้อมกันอย่างจำกัด ใช้ [Workflow CLI](workflow.md) ซึ่งสร้างแผนจาก `worktree_id`, writable paths, dependencies และ acceptance ที่ controller ระบุเอง; ไม่ได้ delegate งานอัตโนมัติ คำสั่ง `wait` เป็นของเดิม (legacy) ใช้ได้กับ Orca เท่านั้น ส่วน `usage` ใช้ เฉพาะ log ที่ระบุชัดเจน ดู schema และข้อจำกัดการตีความใน `workflow.md`
 
 ตรวจ executable presence โดยไม่อ่าน config หรือ environment และรวมผลจาก JSON array ด้วยคำสั่งต่อไปนี้:
 

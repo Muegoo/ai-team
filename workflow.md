@@ -1,6 +1,6 @@
 # Workflow CLI
 
-`scripts/workflow.py` is a local planning and evidence reader. Orca remains the dispatch and lifecycle authority. The CLI never starts workers, acknowledges deliveries, settles tasks, makes architecture decisions, or merges changes.
+`scripts/workflow.py` is a local planning and evidence reader. Delegation goes through T3 Code (see the [routing skill](.agents/skills/ai-team-routing/SKILL.md)); task state and acceptance stay with the controller. The CLI never starts workers, acknowledges deliveries, settles tasks, makes architecture decisions, or merges changes.
 
 For traceable spec-to-ticket planning, skill inventory, comparative pilot validation, project lessons, and fixed local checks, see [practices.md](practices.md). `scripts/contracts.py plan-input CONTRACT --root .` emits the `tasks` input accepted below; it does not execute acceptance verification descriptions.
 
@@ -12,9 +12,11 @@ Validation, including duplicate JSON keys, dependencies, cycles, state IDs, and 
 
 The brief includes the goal, owned paths, worktree, acceptance, all constraints, review mode, and the decision/escalation invariant. Sol/Astra decides behavior and architecture; Luna/Terra executes. Ambiguous or out-of-scope work stops for escalation. The executor owns tests unless the lead explicitly requests independent review. Independent review is still required wherever project policy requires it.
 
-Default operation is Sol plus one Luna executor. Scale only when tasks are independent and have nonconflicting writable ownership. Each executor owns its tests. The plan is a bounded proposal, not a scheduler; the lead dispatches through Orca and completes its full review, release, and acknowledgement lifecycle.
+Default operation is Sol plus one Luna executor. Scale only when tasks are independent and have nonconflicting writable ownership. Each executor owns its tests. The plan is a bounded proposal, not a scheduler; the lead delegates through T3 Code and reviews every result; a delegate finishing is not acceptance.
 
-## Wait
+## Wait (legacy, Orca only)
+
+This command depends on the `orca` CLI and is kept for existing Orca Runs. It is not part of the current T3 Code workflow and does not observe T3 Code delegations.
 
 Run `python3 scripts/workflow.py wait --run RUN_ID [--timeout-seconds SECONDS]` in the coordinator terminal bound to the selected Run. The positive finite timeout defaults to 300 seconds. The CLI calls `orca orchestration check` with a bounded wait, and continues internally across empty timeout receipts. At the deadline it emits `event: timeout`, which is a checkpoint rather than a failure. Returned messages include a bounded top-level body preview and metadata, including unknown message types and normalized payload IDs. They are marked for review and remain unacknowledged. Workers read follow-ups only with their exact injected `check --terminal` or `ask` commands; they never bind the coordinator Run or ACK its deliveries. The coordinator owns that ACK. A `consumer_fenced` error is surfaced unchanged and is never auto-rebound or retried. Other runtime, connection, run ID, JSON, or schema errors exit 2 without fallback. This command never acknowledges a delivery.
 

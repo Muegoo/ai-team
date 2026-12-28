@@ -1,8 +1,10 @@
-# แบบทีม AI ส่วนตัวสำหรับ Orca
+# แบบทีม AI ส่วนตัวสำหรับ T3 Code
 
 วันที่ค้นคว้า: 18 ตุลาคม 2026 · เป้าหมาย: ใช้ subscription ที่มีอยู่ก่อน
 
 เอกสารนี้เก็บผลค้นคว้าและข้อเสนอเดิมไว้เป็นบริบท ปัจจุบันงานพัฒนาใน repository นี้ใช้ [AGENTS.md](AGENTS.md) และ [ทักษะ ai-team-routing](.agents/skills/ai-team-routing/SKILL.md) เป็นกติกาที่ใช้งานจริง: controller ต้องเป็น Codex Astra หรือ Sol; executor ทำงานได้เฉพาะ Codex Terra หรือ Luna; Gemini ใช้ผ่าน `agy` โดยเลือก Gemini model จาก `agy models` และไม่เรียก `gemini` CLI โดยตรง สำหรับค้นเว็บและบันทึก work log ที่ controller อนุมัติเท่านั้น ดู [task และ pilot protocol](task-templates.md) สำหรับสัญญางานและวิธีวัดผล
+
+ตัว orchestrator หลักปัจจุบันคือ T3 Code แทน Orca ตาม [ADR 0002](docs/adr/0002-t3-code-orchestrator.md); ส่วนที่กล่าวถึง Orca ในเนื้อหาวิจัยด้านล่างเป็นบันทึกเดิม
 
 ข้อเสนอในเอกสารนี้เป็นงานวิจัย ไม่ใช่กติกาปัจจุบันที่ใช้แทน routing skill และไม่ได้ติดตั้ง skill เปลี่ยนบัญชี หรือเปิด worker จริง
 
@@ -85,7 +87,7 @@ Codex มี Sol/Luna ในเอกสารปัจจุบัน และ
 | Codex ส่วนตัว 2–3 บัญชี | จัด pool ตามบัญชีที่คุณมีสิทธิ์ใช้งานจริง เก็บ session/credentials แยก และกำหนด worker cap รวม |
 | มีบัญชีบริษัทเพิ่ม | แยก workspace, Leader, artifacts, logs, memory และ connectors สำหรับงานบริษัททั้งเส้นทาง |
 
-ตัวอย่างชื่อเชิงนโยบาย: `personal-codex-a`, `personal-codex-b`, `personal-claude`, `company-codex` ชื่อเหล่านี้ไม่ใช่ agent ID หรือ config key ที่ Orca รับโดยอัตโนมัติ
+ตัวอย่างชื่อเชิงนโยบาย: `personal-codex-a`, `personal-codex-b`, `personal-claude`, `company-codex` ชื่อเหล่านี้ไม่ใช่ agent ID หรือ config key ที่ orchestrator ใดรับโดยอัตโนมัติ
 
 กติกาการจัดสรร:
 
@@ -98,7 +100,9 @@ Codex มี Sol/Luna ในเอกสารปัจจุบัน และ
 
 หลายบัญชีเพิ่มช่องทางทำงานที่ได้รับอนุญาต แต่ไม่ลดจำนวน token ที่งานต้องใช้ และไม่ทำให้ context หรือโควตารวมกันเอง
 
-### สิ่งที่ตรวจจาก Orca ในเครื่องได้จริง
+### สิ่งที่ตรวจจาก Orca ในเครื่องได้จริง (บันทึกเดิม)
+
+หัวข้อนี้เป็นหลักฐานของ Orca ณ วันที่ตรวจ ไม่ใช่กติกาปัจจุบัน และไม่ได้ยืนยันความสามารถของ T3 Code
 
 ตรวจคู่มือ runtime และ `--help` วันที่ 18 ตุลาคม 2026 แล้ว:
 
@@ -153,7 +157,7 @@ Leader ตัดสินใจ contract และ invariant ร่วม
 
 งานเขียนแต่ละตัวมีชุดไฟล์รับผิดชอบชัดเจน Shared schema, lockfile และ config กลางมีเจ้าของหนึ่งคน ถ้าต้องแยก worktree ให้เริ่มจากฐานที่ตกลงร่วมและรวมเป็นขั้นตอน; worktree แยกไม่ได้ป้องกัน semantic conflict จึงต้องมี integration check ส่วนโปรเจกต์ที่เป็น folder ไม่มี Git ให้แบ่งโฟลเดอร์และจำกัดผู้แก้แต่ละไฟล์
 
-worker ห้าม spawn ลูกเองเป็นค่าเริ่มต้น ถ้าต้องแตกงานให้ขอ Leader จัดสรรจากเพดานรวม ป้องกัน Orca workers × native subagents เพิ่มจำนวนโดยไม่รู้ตัว
+worker ห้าม spawn ลูกเองเป็นค่าเริ่มต้น ถ้าต้องแตกงานให้ขอ Leader จัดสรรจากเพดานรวม ป้องกัน delegate ของ T3 Code × native subagents เพิ่มจำนวนโดยไม่รู้ตัว
 
 ## ควบคุม token และโควตา
 
@@ -167,7 +171,7 @@ worker ห้าม spawn ลูกเองเป็นค่าเริ่ม
 8. ใช้ stable instructions เพื่อช่วยการใช้ cache ที่ runtime รองรับ แต่ไม่ถือว่า cache แชร์ข้ามบัญชี/provider/session หรือเปลี่ยนโมเดลแล้วใช้ต่อได้เสมอ
 9. ใช้ deterministic tools เช่น search, parser, formatter, compiler และ test runner ก่อนเรียก LLM สำหรับงานที่เครื่องมือทำได้
 10. ถ้าลองแก้ปัญหาแบบเดิม 2 รอบแล้วยังไม่คืบหน้า ให้ส่งหลักฐานกลับ Leader เพื่อเปลี่ยนวิธีหรือโมเดล ไม่ให้ loop ไปเรื่อย ๆ
-11. รอ event/inbox และดูสถานะเฉพาะที่ต้องตัดสินใจ แทนการอ่าน transcript ทุกตัวซ้ำถี่ ๆ
+11. ติดตาม `next` ของ delegate โดยไม่ poll และดูสถานะเฉพาะที่ต้องตัดสินใจ แทนการอ่าน transcript ทุกตัวซ้ำถี่ ๆ
 12. ให้ budget warning เป็นจุดทบทวนและ checkpoint ไม่ใช่เหตุให้ประกาศว่างานเสร็จ
 
 Soft token/time budget ใน prompt ไม่ใช่ hard enforcement หากต้องการบังคับจริงต้องมี runtime support หรือ controller ที่นับ usage และจัดการการหยุด/กู้คืนอย่างถูกต้อง สำหรับ subscription เริ่มจากดู quota bar/reset ที่ตรวจได้และเวลาต่อชิ้นงาน
@@ -178,20 +182,20 @@ Soft token/time budget ใน prompt ไม่ใช่ hard enforcement หา�
 
 | Skill / แหล่ง | ใช้กับใครและเพื่ออะไร | สัญญาณที่ตรวจ | ข้อเสนอ |
 |---|---|---|---|
-| Orca `orchestration` + `orca-cli` | Leader คุม task, dependency, inbox และ worktree ด้วยคำสั่งจริง | คู่มือตรงกับ binary ในเครื่อง; ไม่มียอด marketplace ที่ตรวจ | ใช้แกนหลักตามประเภทงาน โหลด reference เฉพาะที่ต้องใช้ |
+| เครื่องมือ orchestration ของ T3 Code (`delegate_task`, `task_status`, `task_cancel`) | Leader มอบงาน ติดตาม และหยุด delegate | มีเฉพาะใน session ของ T3 Code; ต้องตรวจว่ามีจริง | ใช้แกนหลัก เรียก `orchestrator_capabilities` ก่อน delegate ครั้งแรกของ thread |
 | [context-optimization](https://github.com/muratcankoylan/Agent-Skills-for-Context-Engineering/blob/main/skills/context-optimization/SKILL.md) | ออกแบบ context budget และลดข้อมูลที่ไม่เกี่ยวข้อง | repo ราว 18.2K stars; ยอด skill นี้ตรวจไม่ได้; metadata ระบุอัปเดต 15 พ.ค. 2026 | ทดลองเฉพาะตอนปรับระบบ ไม่โหลดทุก task และไม่ถือค่าประหยัดในคู่มือเป็นผลพิสูจน์ |
 | [context-compression](https://www.skills.sh/muratcankoylan/agent-skills-for-context-engineering/context-compression) | checkpoint/handoff ในงานยาว | 424 installs; repo 18.2K stars; First Seen 20 ม.ค. 2026 | กลุ่มทดลอง: ยอดราย skill ยังต่ำกว่า 1K ต้องเทียบผลจริง |
 | [filesystem-context](https://www.skills.sh/muratcankoylan/agent-skills-for-context-engineering/filesystem-context) | offload log และเก็บผลเต็มให้เรียกอ่านได้ | 310 installs; repo 18.2K stars; First Seen 20 ม.ค. 2026 | กลุ่มทดลอง หรือเริ่มจากแม่แบบไฟล์สั้น ๆ ก่อน |
 | [spec-driven-development](https://www.skills.sh/addyosmani/agent-skills/spec-driven-development) | Leader กำหนดสเปกเมื่อ feature มีความซับซ้อน | 58.1K installs; repo ราว 107K stars; First Seen 16 ก.พ. 2026 | ควรเริ่ม; ข้าม workflow เต็มสำหรับ typo/แก้เล็ก |
 | [code-review-and-quality](https://www.skills.sh/addyosmani/agent-skills/code-review-and-quality) | Reviewer ตรวจคุณภาพก่อนส่งมอบ | 66.3K installs; repo ราว 108K stars; First Seen 16 ก.พ. 2026 | ควรเริ่มและเปิดเฉพาะขั้น review |
 | [webapp-testing](https://www.skills.sh/anthropics/skills/webapp-testing) | Verifier ใช้ Playwright และ helper ตรวจเว็บ | 180.5K installs; official Anthropic repo ราว 182K stars; First Seen 19 ม.ค. 2026 | ใช้เมื่อทำเว็บและ runtime มี dependencies |
-| [agent-browser](https://www.skills.sh/vercel-labs/agent-browser/agent-browser) | browser research และการตรวจ UI ด้วย snapshot | 1.2M installs; Vercel repo 44.1K stars; First Seen 19 ม.ค. 2026 | เพิ่มเมื่อจำเป็น; Orca embedded browser ใช้ Orca CLI ตามคู่มือ ไม่ต้องติดตั้งซ้ำเพื่อทำหน้าที่เดียวกัน |
+| [agent-browser](https://www.skills.sh/vercel-labs/agent-browser/agent-browser) | browser research และการตรวจ UI ด้วย snapshot | 1.2M installs; Vercel repo 44.1K stars; First Seen 19 ม.ค. 2026 | เพิ่มเมื่อจำเป็น; ถ้า session มีเครื่องมือ browser อยู่แล้ว ไม่ต้องติดตั้งซ้ำเพื่อทำหน้าที่เดียวกัน |
 | [content-strategy](https://www.skills.sh/coreyhaines31/marketingskills/content-strategy) | Researcher/Leader วางหัวข้อและกลุ่มเป้าหมาย | 158.8K installs; repo 55.3K stars; First Seen 26 ม.ค. 2026 | เปิดเฉพาะ content/affiliate project |
 | [seo-audit](https://www.skills.sh/coreyhaines31/marketingskills/seo-audit) | Verifier ตรวจเว็บ affiliate/content | directory รวมแสดงราว 230K installs; repo เดียวกับ content-strategy | เพิ่มเมื่อมีเว็บไซต์และข้อมูลจริงให้ audit |
 
 First Seen คือวัน directory พบรายการ ไม่ใช่หลักฐานวันสร้าง skill ทั้งหมด ผลตรวจอัตโนมัติของบางรายการมี Warn จึงควรอ่าน scripts, permission และ dependencies ของรุ่นที่จะติดตั้ง แล้ว pin commit/version ที่ตรวจแล้ว
 
-เริ่มต้นเลือกเพียง Orca guides, spec, review และ testing ที่ตรงงาน แล้วค่อยทดลอง context skills ไม่ติดตั้งชุดใหญ่หลายชุดที่สั่งงานซ้ำกัน ประโยชน์ของ skill ด้านคุณภาพมักมาจากลดการทำผิด/แก้ซ้ำ ไม่ใช่ทำให้ทุกครั้งใช้ token น้อยลง
+เริ่มต้นเลือกเพียงเครื่องมือของ T3 Code, spec, review และ testing ที่ตรงงาน แล้วค่อยทดลอง context skills ไม่ติดตั้งชุดใหญ่หลายชุดที่สั่งงานซ้ำกัน ประโยชน์ของ skill ด้านคุณภาพมักมาจากลดการทำผิด/แก้ซ้ำ ไม่ใช่ทำให้ทุกครั้งใช้ token น้อยลง
 
 ### ตัวอย่างคำสั่งติดตั้งที่เลือกเป็นรายตัว
 
@@ -238,6 +242,6 @@ Repo ของ Addy ระบุว่าติดตั้งเป็นรา
 4. ทดลอง skill เพิ่มทีละชุด และเก็บต้นทุนจากการอ่าน skill ด้วย ไม่วัดเฉพาะ output ที่สั้นลง
 5. เลือกงานตัวอย่าง 6–10 งานจาก repo/content ที่คุณทำจริง เทียบหนึ่ง agent กับทีมขนาดเล็กบน input และเงื่อนไขสำเร็จเดียวกัน หากต้องเทียบคุณภาพอย่างจริงจังให้ทำซ้ำเพราะโมเดลมีความแปรปรวน
 6. เก็บเวลาถึงผลงานที่ผ่านตรวจ, สัดส่วนผ่านครั้งแรก, จำนวนแก้ซ้ำ, total usage ที่อ่านได้ และการใช้ quota ต่อช่วงเวลา; เปรียบเทียบภายใน plan เดียวกัน หาก usage ละเอียดอ่านไม่ได้ให้ระบุว่าไม่มีข้อมูล
-7. ลบหรือ archive กฎ/skill ที่ไม่ช่วยให้ผลงานผ่านเร็วขึ้นหรือดีขึ้น ตรวจใหม่เมื่อเปลี่ยนโมเดลหรือ Orca version
+7. ลบหรือ archive กฎ/skill ที่ไม่ช่วยให้ผลงานผ่านเร็วขึ้นหรือดีขึ้น ตรวจใหม่เมื่อเปลี่ยนโมเดลหรือเวอร์ชัน T3 Code
 
-ไฟล์ประกอบ: [Leader policy draft](leader-policy.draft.md), [task และ result templates](task-templates.md), [Orca capability notes](orca-capabilities.md)
+ไฟล์ประกอบ: [Leader policy draft](leader-policy.draft.md), [task และ result templates](task-templates.md), [Orca capability notes (legacy)](orca-capabilities.md)
